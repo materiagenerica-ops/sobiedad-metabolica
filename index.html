@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rúbrica Índice de Sobriedad Metabólica | ELITE 2.0</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #0891b2;
+            --secondary-color: #22d3ee;
+            --accent-bg: #ecfeff;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #334155;
+            --border-color: #cbd5e1;
+            --optimo: #10b981;
+            --moderado: #f59e0b;
+            --critico: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-color); line-height: 1.5; padding: 20px; }
+
+        .container { max-width: 1150px; margin: 0 auto; }
+        .card { background: var(--card-bg); border-radius: 8px; padding: 25px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 20px; border-top: 4px solid var(--primary-color); }
+        h2 { font-size: 1.25rem; color: var(--primary-color); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .subtitle { color: #64748b; font-size: 0.9rem; margin-bottom: 20px; }
+
+        .header-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; background: var(--accent-bg); padding: 15px; border-radius: 6px; border: 1px solid #cffafe; margin-bottom: 20px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        label { font-size: 0.85rem; font-weight: 600; color: var(--primary-color); }
+        input, select, textarea { padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 0.9rem; background: #fff; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary-color); }
+
+        .btn-auto { background-color: #0e7490; color: white; border: none; padding: 9px 14px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px; align-self: flex-end; height: 38px; }
+        .btn-auto:hover { background-color: #155e75; }
+
+        /* Tabla Rúbrica */
+        .rubric-wrapper { overflow-x: auto; margin-top: 10px; }
+        .rubric-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 850px; }
+        .rubric-table th, .rubric-table td { border: 1px solid #e2e8f0; padding: 12px; vertical-align: top; }
+        .rubric-table th { background-color: #f1f5f9; color: var(--primary-color); text-align: center; font-weight: 700; }
+        .rubric-table th.dim-col { text-align: left; width: 22%; background-color: var(--accent-bg); }
+        .dim-title { font-weight: 700; color: #0f172a; display: block; margin-bottom: 4px; }
+        .dim-weight { font-size: 0.75rem; color: var(--primary-color); font-weight: 600; background: #cffafe; padding: 2px 6px; border-radius: 4px; display: inline-block; }
+
+        .level-option { display: flex; flex-direction: column; gap: 6px; cursor: pointer; padding: 8px; border-radius: 6px; border: 2px solid transparent; transition: all 0.2s ease; height: 100%; }
+        .level-option:hover { background-color: #f8fafc; border-color: #cbd5e1; }
+        .level-option.selected-0 { background-color: #fef2f2; border-color: var(--critico); }
+        .level-option.selected-1 { background-color: #fffbeb; border-color: var(--moderado); }
+        .level-option.selected-2 { background-color: #f0f9ff; border-color: #0284c7; }
+        .level-option.selected-3 { background-color: #ecfdf5; border-color: var(--optimo); }
+
+        .level-header { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 0.8rem; }
+        .pts-badge { padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; background: #e2e8f0; color: #334155; }
+        .level-desc { font-size: 0.8rem; color: #475569; }
+
+        /* Panel Resultado ISM */
+        .result-panel { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 8px; padding: 20px; margin-top: 20px; transition: border-color 0.3s ease; }
+        .result-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 12px; }
+        .ism-score-box { display: flex; align-items: baseline; gap: 10px; }
+        .ism-percentage { font-size: 2.2rem; font-weight: 800; color: var(--primary-color); }
+        .ism-raw { font-size: 0.9rem; color: #64748b; font-weight: 600; }
+        .ism-badge { padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .progress-track { width: 100%; height: 16px; background: #e2e8f0; border-radius: 8px; overflow: hidden; margin-bottom: 15px; }
+        .progress-fill { height: 100%; width: 0%; transition: width 0.4s ease, background-color 0.4s ease; }
+
+        .clinical-interpretation { padding: 12px 15px; border-radius: 6px; font-size: 0.88rem; background: #fff; border-left: 4px solid var(--primary-color); }
+
+        .actions-bar { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+        .btn-save { background-color: var(--primary-color); color: white; border: none; padding: 11px 20px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-save:hover { background-color: #0e7490; }
+        .btn-reset { background-color: #e2e8f0; color: #334155; border: none; padding: 11px 16px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+        .btn-reset:hover { background-color: #cbd5e1; }
+    </style>
+</head>
+<body>
+
+    <main class="container">
+        <div class="card">
+            <h2><i class="fa-solid fa-scale-balanced"></i> Rúbrica de Valoración: Índice de Sobriedad Metabólica (ISM)</h2>
+            <p class="subtitle">
+                Evaluación contextual previa al análisis onírico. Mide la estabilidad fisiológica y energética basal del paciente cruzando sueño, calidad nutricional, frecuencia de ingestas y carga de fatiga (Escala 0% – 100%).
+            </p>
+
+            <!-- Selección de Paciente y Autocarga desde Seguimiento -->
+            <div class="header-grid">
+                <div class="form-group">
+                    <label for="select-patient"><i class="fa-solid fa-user-injured"></i> Paciente</label>
+                    <select id="select-patient">
+                        <option value="">-- Seleccionar Paciente --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="eval-date"><i class="fa-regular fa-calendar"></i> Fecha de Evaluación Onírica</label>
+                    <input type="date" id="eval-date">
+                </div>
+                <div class="form-group">
+                    <button type="button" class="btn-auto" onclick="autocompletarDesdeUltimoParte()">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Precargar desde Último Parte Diario
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabla de Rúbrica -->
+            <div class="rubric-wrapper">
+                <table class="rubric-table">
+                    <thead>
+                        <tr>
+                            <th class="dim-col">Dimensión Fisiológica / Parte Diario</th>
+                            <th>Nivel 0 — Crítico / Ruido Alto<br><span style="font-weight:normal; font-size:0.75rem;">(0 pts)</span></th>
+                            <th>Nivel 1 — Bajo / Inestable<br><span style="font-weight:normal; font-size:0.75rem;">(1 pt)</span></th>
+                            <th>Nivel 2 — Moderado / Aceptable<br><span style="font-weight:normal; font-size:0.75rem;">(2 pts)</span></th>
+                            <th>Nivel 3 — Sobriedad Óptima<br><span style="font-weight:normal; font-size:0.75rem;">(3 pts)</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="rubric-body">
+                        <!-- Dimensión 1: Sueño -->
+                        <tr data-dim="sueno" data-weight="30">
+                            <td>
+                                <span class="dim-title"><i class="fa-solid fa-moon" style="color:#3b82f6;"></i> 1. Arquitectura y Duración del Sueño</span>
+                                <span class="dim-weight">Ponderación: 30%</span>
+                                <p style="font-size:0.76rem; color:#64748b; margin-top:5px;">Evalúa las horas de descanso (<code>sueno_horas</code>) y la continuidad sin fragmentación.</p>
+                            </td>
+                            <td>
+                                <label class="level-option" onclick="seleccionarNivel('sueno', 0, this)">
+                                    <div class="level-header"><span>Privación Severa</span><span class="pts-badge">0 / 3</span></div>
+                                    <span class="level-desc">Menos de 5 horas de sueño o insomnio severo con múltiples despertares. Alta deuda REM.</span>
+                                </label>
+                            </td>
+                            <td>
+                                <label class="level-option" onclick="seleccionarNivel('sueno', 1, this)">
+                                    <div class="level-header"><span>Sueño Insuficiente</span><span class="pts-badge">1 / 3</span></div>
+                                    <span class="level-desc">Entre 5.0 y 5.9 horas. Descanso superficial o fragmentado que altera el tono onírico.</span>
+                                </label>
+                            </td>
+                            <td>
+                                <label class="level-option" onclick="seleccionarNivel('sueno', 2, this)">
+                                    <div class="level-header"><span>Sueño Aceptable</span><span class="pts-badge">2 / 3</span></div>
+                                    <span class="level-desc">Entre 6.0 y 6.9 horas. Recuperación parcial con leve latencia al despertar.</span>
+                                </label>
+                            </td>
+                            <td>
+                                <label class="level-option" onclick="seleccionarNivel('sueno', 3, this)">
+                                    <div class="level-header"><span>Descanso Reparador</span><span class="pts-badge">3 / 3</span></div>
+                                    <span class="level-desc">7.0 a 9.0 horas continuas. Consolidación sináptica estable y ciclicidad REM limpia.</span>
+                                </label>
+                            </td>
+                        </tr>
+
+                        <!-- Dimensión 2: Calidad Calórica -->
+                        <tr data-dim="calidad" data-weight="25">
+                            <td>
+                                <span class="dim-title"><i class="fa-solid fa-utensils" style="color:#10b981;"></i> 2. Balance Calórico y Digestivo</span>
+                                <span class="dim-weight">Ponderación: 25%</span>
+                                <p style="font-size:0.76rem; color:#64748b; margin-top:5px;">Evalúa el perfil nutricional (<code>alimentacion_calidad</code>) y su impacto metabólico nocturno.</p>
+                            </td>
+                            <td>
+                                <label class="level-option" onclick="seleccionarNivel('calidad', 0, this)">
+                                    <div class="level-header"><span>Sobrecarga / Déficit Agudo</span><span class="pts-badge">0 / 3</span></div>
+                                    <span class="level-desc">Ingesta Hipercalórica pesada nocturna o Hipocalórica severa con marcado distrés digestivo/glucémico.</span>
+                                </label>
+                            </td>
+                            <td>
+                                <label class="level-option" onclick="seleccionarNivel('calidad', 1, this)">
+                                    <div class="level-header"><span>Desbalance Calórico</span><span class="pts-badge">1 / 3</span></div>
+                                    <span class="level-desc">Predominio Hipocalórico o Hipercalórico sostenido que genera ruido somático durante el sueño.</span>
+                                </label>
+                            </td>
+                            <td>
+                                <label class="level-option" onclick="seleccionarNivel('calidad', 2, this)">
+                                    <div class="level-header"><span>Equilibrio Parcial</span><span class="pts-badge">2 / 3</span></div>
+                                    <span class="level-desc">Pauta mayormente Normocalórica con desajustes menores en horarios o densidad de cena.</span>
+                                </label>
+                            </td>
+                            <td>
+                                <label class="level-option" onclick="seleccionarNivel('calidad', 3, this)">
+                                    <div class="level-header"><span>Normocalórica Estable</span><span class="pts-badge">3 / 3</span></div>
+                                    <span class="level-desc">Alimentación Normocalórica equilibrada, digestión liviana y glucemia nocturna estable.</span>
+                                </label>
+                            </td>
+                        </tr>
+
+                        <!-- Dimensión 3: Ritmo de Ingestas -->
+                        <tr data-dim="comidas" data-weight="20">
+                            <td>
+                                <span class="dim-title"><i class="fa-solid fa-clock-rotate-left" style="color:#0891b2;"></i> 3. Ritmo y Frecuencia de Ingestas</span>
+                                <span class="dim-weight">Ponderación: 20%</span>
+                                <p style="font-size:0.76rem; color:#64748b; margin-top:5px;">Evalúa la regularidad diaria de comidas (<code>alimentacion_comidas</code>) y estabilidad circadiana.</p>
+                            </td>
+                            <td>
+                                <label class="level-option" onclick="seleccionarNivel('comidas', 0, this)">
+                                    <div class="level-header"><span>Desorden Severo</span><span class="pts-badge">0 / 3</span></div>
+                                    <span class="level-desc">1 comida única o atracones nocturnos/desorden total de horarios (>6 comidas desestructuradas).</span>
+                                </label>
+                            </td>
+                            <td>
+                                <label class="level-option" onclick="seleccionarNivel('comidas', 1, this)">
+                                    <div class="level-header"><span>Frecuencia Irregular</span><span class="pts-badge">1 / 3</span></div>
+                                    <span class="level-desc">2 comidas diarias con ayunos no planificados prolongados o saltos de ingesta clave.</span>
+                                </label>
+                            </td>
+                            <td>
+                                <label class="level-option" onclick="seleccionarNivel('comidas', 2, this)">
+                                    <div class="level-header"><span>Ritmo Moderado</span><span class="pts-badge">2 / 3</span></div>
+                                    <span class="level-desc">3 comidas principales con leve variabilidad horaria, sin ingestas tardías disruptivas.</span>
+                                </label>
+                            </td>
+                            <td>
+                                <label class="level-option" onclick="seleccionarNivel('comidas', 3, this)">
+                                    <div class="level-header"><span>Sincronía Circadiana</span><span class="pts-badge">3 / 3</span></div>
+                                    <span class="level-desc">4 a 5 comidas estructuradas y regulares, respetando ventana de ayuno nocturno fisiológico.</span>
+                                </label>
+                            </td>
+                        </tr>
+
+                        <!-- Dimensión 4: Fatiga y Carga Somática -->
+                        <tr data-dim="fatiga" data-weight="25">
+                            <td>
+                                <span class="dim-title"><i class="fa-solid fa-battery-half" style="color:#f59e0b;"></i> 4. Nivel de Fatiga y Carga Somática</span>
+                                <span class="dim-weight">Ponderación: 25%</span>
+                                <p style="font-size:0.76rem; color:#64748b; margin-top:5px;">Evalúa el desgaste basal reportado (<code>nivel_fatiga</code>) previo al ciclo de sueño.</p>
+                            </td>
+                            <td>
+                                <label class="level-option" onclick="seleccionarNivel('fatiga', 0, this)">
+                                    <div class="level-header"><span>Muy Fatigado</span><span class="pts-badge">0 / 3</span></div>
+                                    <span class="level-desc">Agotamiento físico/cognitivo extremo. Alta probabilidad de sueños compensatorios o fragmentados.</span>
+                                </label>
+                            </td>
+                            <td>
+                                <label class="level-option" onclick="seleccionarNivel('fatiga', 1, this)">
+                                    <div class="level-header"><span>Fatigado</span><span class="pts-badge">1 / 3</span></div>
+                                    <span class="level-desc">Cansancio marcado al cierre de la jornada con reserva energética disminuida.</span>
+                                </label>
+                            </td>
+                            <td>
+                                <label class="level-option" onclick="seleccionarNivel('fatiga', 2, this)">
+                                    <div class="level-header"><span>Poco Fatigado</span><span class="pts-badge">2 / 3</span></div>
+                                    <span class="level-desc">Fatiga fisiológica normal acorde a la demanda diaria, sin sobrecarga residual.</span>
+                                </label>
+                            </td>
+                            <td>
+                                <label class="level-option" onclick="seleccionarNivel('fatiga', 3, this)">
+                                    <div class="level-header"><span>Sin Fatiga</span><span class="pts-badge">3 / 3</span></div>
+                                    <span class="level-desc">Homeostasis energética plena. Condición basal óptima para lectura onírica limpia.</span>
+                                </label>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Resultado Calculado en Porcentaje -->
+            <div class="result-panel" id="result-panel">
+                <div class="result-header">
+                    <div class="ism-score-box">
+                        <span style="font-weight: 700; color: #334155; font-size: 1rem;">Índice de Sobriedad Metabólica (ISM):</span>
+                        <span class="ism-percentage" id="ism-percent-display">0%</span>
+                        <span class="ism-raw" id="ism-raw-display">(0 / 12 pts ponderados)</span>
+                    </div>
+                    <span class="ism-badge" id="ism-status-badge" style="background: #e2e8f0; color: #475569;">Pendiente de Evaluación</span>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill" id="ism-progress-fill"></div>
+                </div>
+
+                <div class="clinical-interpretation" id="ism-interpretation">
+                    Seleccione un nivel en cada una de las 4 dimensiones de la rúbrica (o utilice el botón de precarga desde el parte diario) para calcular el porcentaje de sobriedad metabólica del registro onírico.
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 15px;">
+                <label for="ism-notes"><i class="fa-solid fa-notes-medical"></i> Notas Contextuales del Analizador Onírico</label>
+                <textarea id="ism-notes" rows="2" placeholder="Observaciones adicionales sobre ingestas tardías, medicación, cafeína o contexto del sueño..."></textarea>
+            </div>
+
+            <div class="actions-bar">
+                <button type="button" class="btn-reset" onclick="reiniciarRubrica()"><i class="fa-solid fa-rotate-left"></i> Limpiar Rúbrica</button>
+                <button type="button" class="btn-save" onclick="guardarEvaluacionISM()"><i class="fa-solid fa-floppy-disk"></i> Guardar Índice en Base de Datos</button>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCJietA0GuHsUpkN2-lk38Y3L6VDROxvZs",
+            authDomain: "materiales-terapeuticos.firebaseapp.com",
+            projectId: "materiales-terapeuticos",
+            storageBucket: "materiales-terapeuticos.firebasestorage.app",
+            messagingSenderId: "827133493876",
+            appId: "1:827133493876:web:7d51b4befe64e0f8dfc721"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Pesos porcentuales por dimensión (suman 100%)
+        const pesosDimension = {
+            sueno: 30,
+            calidad: 25,
+            comidas: 20,
+            fatiga: 25
+        };
+
+        let puntajesSeleccionados = {
+            sueno: null,
+            calidad: null,
+            comidas: null,
+            fatiga: null
+        };
+
+        let listaPacientes = [];
+
+        async function initFormulario() {
+            document.getElementById('eval-date').valueAsDate = new Date();
+            const selectEl = document.getElementById('select-patient');
+            try {
+                const snap = await getDocs(collection(db, "patients"));
+                snap.forEach(docSnap => {
+                    const data = docSnap.data();
+                    const nombre = data.name || data.nombre || data.usuario || "Sin Nombre";
+                    const usuario = data.usuario || (data.admision_protocolo ? data.admision_protocolo.usuario : null);
+                    listaPacientes.push({ id: docSnap.id, nombre, usuario });
+                    selectEl.innerHTML += `<option value="${docSnap.id}">${nombre.toUpperCase()} (${usuario || 'Sin usuario'})</option>`;
+                });
+            } catch (err) {
+                console.warn("No se pudieron cargar los pacientes desde Firestore:", err);
+            }
+        }
+
+        window.seleccionarNivel = function(dimension, nivel, elementoLabel) {
+            puntajesSeleccionados[dimension] = nivel;
+
+            const fila = document.querySelector(`tr[data-dim="${dimension}"]`);
+            fila.querySelectorAll('.level-option').forEach(opt => {
+                opt.classList.remove('selected-0', 'selected-1', 'selected-2', 'selected-3');
+            });
+            elementoLabel.classList.add(`selected-${nivel}`);
+
+            calcularPorcentajeISM();
+        };
+
+        function calcularPorcentajeISM() {
+            let porcentajeTotal = 0;
+            let sumaCruda = 0;
+            let dimensionesCompletas = 0;
+
+            for (const dim in pesosDimension) {
+                const val = puntajesSeleccionados[dim];
+                if (val !== null) {
+                    dimensionesCompletas++;
+                    sumaCruda += val;
+                    porcentajeTotal += (val / 3) * pesosDimension[dim];
+                }
+            }
+
+            const porcentajeRedondeado = Math.round(porcentajeTotal);
+            const percentEl = document.getElementById('ism-percent-display');
+            const rawEl = document.getElementById('ism-raw-display');
+            const badgeEl = document.getElementById('ism-status-badge');
+            const fillEl = document.getElementById('ism-progress-fill');
+            const interpEl = document.getElementById('ism-interpretation');
+            const panelEl = document.getElementById('result-panel');
+
+            percentEl.textContent = `${porcentajeRedondeado}%`;
+            rawEl.textContent = `(${sumaCruda} / 12 pts — ${dimensionesCompletas}/4 dimensiones evaluadas)`;
+            fillEl.style.width = `${porcentajeRedondeado}%`;
+
+            if (dimensionesCompletas === 0) {
+                badgeEl.textContent = "Pendiente de Evaluación";
+                badgeEl.style.background = "#e2e8f0";
+                badgeEl.style.color = "#475569";
+                fillEl.style.backgroundColor = "#94a3b8";
+                panelEl.style.borderColor = "#cbd5e1";
+                return porcentajeRedondeado;
+            }
+
+            if (porcentajeRedondeado >= 80) {
+                badgeEl.textContent = "Sobriedad Metabólica Óptima (80% - 100%)";
+                badgeEl.style.background = "#d1fae5";
+                badgeEl.style.color = "#065f46";
+                fillEl.style.backgroundColor = "#10b981";
+                panelEl.style.borderColor = "#10b981";
+                interpEl.innerHTML = `<strong>Contexto Fisiológico Limpio (${porcentajeRedondeado}%):</strong> Estabilidad metabólica y energética alta. El contenido y el tono emocional del sueño presentan mínimo sesgo somático o digestivo; apto para lectura clínica/neurocognitiva directa.`;
+            } else if (porcentajeRedondeado >= 55) {
+                badgeEl.textContent = "Sobriedad Moderada / Sesgo Leve (55% - 79%)";
+                badgeEl.style.background = "#e0f2fe";
+                badgeEl.style.color = "#075985";
+                fillEl.style.backgroundColor = "#0284c7";
+                panelEl.style.borderColor = "#0284c7";
+                interpEl.innerHTML = `<strong>Sesgo Fisiológico Leve (${porcentajeRedondeado}%):</strong> Estabilidad aceptable con ligeras variaciones en descanso o ritmo alimentario. Ponderar posible influencia somática menor antes de extraer conclusiones simbólicas o anímicas.`;
+            } else if (porcentajeRedondeado >= 30) {
+                badgeEl.textContent = "Inestabilidad Metabólica (30% - 54%)";
+                badgeEl.style.background = "#fef3c7";
+                badgeEl.style.color = "#92400e";
+                fillEl.style.backgroundColor = "#f59e0b";
+                panelEl.style.borderColor = "#f59e0b";
+                interpEl.innerHTML = `<strong>Alerta de Ruido Somático (${porcentajeRedondeado}%):</strong> Desajuste significativo en sueño, ingesta o fatiga acumulada. Alta probabilidad de sueños fragmentados o reactivos a estrés metabólico/circadiano.`;
+            } else {
+                badgeEl.textContent = "Ruido Metabólico Crítico (0% - 29%)";
+                badgeEl.style.background = "#fee2e2";
+                badgeEl.style.color = "#991b1b";
+                fillEl.style.backgroundColor = "#ef4444";
+                panelEl.style.borderColor = "#ef4444";
+                interpEl.innerHTML = `<strong>Interferencia Fisiológica Crítica (${porcentajeRedondeado}%):</strong> Condición basal fuertemente alterada (privación de sueño, desbalance calórico o agotamiento extremo). Se recomienda priorizar regulación fisiológica antes de interpretar el relato onírico.`;
+            }
+
+            return porcentajeRedondeado;
+        }
+
+        // Precarga automática cruzando datos con elite_seguimiento_neurocognitivo
+        window.autocompletarDesdeUltimoParte = async function() {
+            const pacienteId = document.getElementById('select-patient').value;
+            if (!pacienteId) {
+                alert("Seleccione primero un paciente para buscar su último parte diario.");
+                return;
+            }
+
+            const pacienteObj = listaPacientes.find(p => p.id === pacienteId);
+            if (!pacienteObj) return;
+
+            try {
+                const snap = await getDocs(collection(db, "elite_seguimiento_neurocognitivo"));
+                let registros = [];
+                snap.forEach(docSnap => {
+                    const data = docSnap.data();
+                    const u = data.usuario ? data.usuario.toLowerCase() : "";
+                    if (u && (u === (pacienteObj.usuario || "").toLowerCase() || u === pacienteObj.nombre.toLowerCase())) {
+                        registros.push(data);
+                    }
+                });
+
+                if (registros.length === 0) {
+                    alert("No se encontraron registros previos en el parte diario para este paciente.");
+                    return;
+                }
+
+                registros.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+                const ultimo = registros[0];
+
+                const horas = parseFloat(ultimo.sueno_horas) || 0;
+                const nivelSueno = horas >= 7 ? 3 : (horas >= 6 ? 2 : (horas >= 5 ? 1 : 0));
+
+                const cal = ultimo.alimentacion_calidad || "";
+                const nivelCalidad = cal === "Normocalórica" ? 3 : ((cal === "Hipercalórica" || cal === "Hipocalórica") ? 1 : 2);
+
+                const com = parseInt(ultimo.alimentacion_comidas) || 0;
+                const nivelComidas = (com >= 4 && com <= 5) ? 3 : (com === 3 ? 2 : (com === 2 ? 1 : 0));
+
+                const fat = ultimo.nivel_fatiga || "";
+                const nivelFatiga = fat === "Sin fatiga" ? 3 : (fat === "Poco fatigado" ? 2 : (fat === "Fatigado" ? 1 : 0));
+
+                aplicarSeleccionVisual('sueno', nivelSueno);
+                aplicarSeleccionVisual('calidad', nivelCalidad);
+                aplicarSeleccionVisual('comidas', nivelComidas);
+                aplicarSeleccionVisual('fatiga', nivelFatiga);
+
+                if (ultimo.fecha) {
+                    document.getElementById('eval-date').value = ultimo.fecha;
+                }
+
+                alert(`Datos precargados desde el parte diario del ${ultimo.fecha || 'último registro'}.`);
+            } catch (err) {
+                console.error("Error al precargar desde parte diario:", err);
+                alert("Error al consultar el parte diario en Firestore.");
+            }
+        };
+
+        function aplicarSeleccionVisual(dim, nivel) {
+            const fila = document.querySelector(`tr[data-dim="${dim}"]`);
+            const opciones = fila.querySelectorAll('.level-option');
+            if (opciones[nivel]) {
+                seleccionarNivel(dim, nivel, opciones[nivel]);
+            }
+        }
+
+        window.reiniciarRubrica = function() {
+            puntajesSeleccionados = { sueno: null, calidad: null, comidas: null, fatiga: null };
+            document.querySelectorAll('.level-option').forEach(opt => {
+                opt.classList.remove('selected-0', 'selected-1', 'selected-2', 'selected-3');
+            });
+            document.getElementById('ism-notes').value = "";
+            calcularPorcentajeISM();
+        };
+
+        window.guardarEvaluacionISM = async function() {
+            const pacienteId = document.getElementById('select-patient').value;
+            if (!pacienteId) {
+                alert("Por favor, seleccione un paciente antes de guardar.");
+                return;
+            }
+
+            const incompletas = Object.values(puntajesSeleccionados).some(v => v === null);
+            if (incompletas) {
+                alert("Por favor, evalúe las 4 dimensiones de la rúbrica antes de guardar.");
+                return;
+            }
+
+            const pacienteObj = listaPacientes.find(p => p.id === pacienteId);
+            const porcentajeFinal = calcularPorcentajeISM();
+
+            const payload = {
+                paciente_id: pacienteObj.id,
+                paciente_nombre: pacienteObj.nombre,
+                usuario: pacienteObj.usuario || pacienteObj.nombre,
+                fecha: document.getElementById('eval-date').value,
+                indice_sobriedad_metabolica_pct: porcentajeFinal,
+                detalle_dimensiones: { ...puntajesSeleccionados },
+                clasificacion: document.getElementById('ism-status-badge').textContent,
+                observaciones: document.getElementById('ism-notes').value.trim(),
+                timestamp: new Date().toISOString()
+            };
+
+            try {
+                await addDoc(collection(db, "elite_sobriedad_metabolica"), payload);
+                alert(`¡Índice de Sobriedad Metabólica (${porcentajeFinal}%) guardado con éxito en Firestore!`);
+            } catch (err) {
+                console.error("Error al guardar ISM:", err);
+                alert("Error al guardar en la base de datos.");
+            }
+        };
+
+        initFormulario();
+    </script>
+</body>
+</html>
